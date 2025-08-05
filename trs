@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# --- User Configuration ---
+# Set the absolute path to your project directory
+PROJECT_DIR="/home/alex/AI_Project/FasterWhisper"
+# Set the name of your Conda environment
+CONDA_ENV_NAME="trs" 
+# ------------------------
+
+SERVER_SCRIPT="whisper_server.py"
+CLIENT_SCRIPT="trs_client.py"
+SERVER_LOG_FILE="/tmp/whisper_server.log"
+
+# Function to activate the Conda environment
+activate_conda() {
+    # Find conda's base directory and activate
+    if ! command -v conda &> /dev/null; then
+        echo "Error: 'conda' command not found. Please ensure Conda is installed and in your PATH."
+        exit 1
+    fi
+    source "$(conda info --base)/etc/profile.d/conda.sh"
+    conda activate "$CONDA_ENV_NAME"
+    if [ $? -ne 0 ]; then
+        echo "Error: Could not activate Conda environment '$CONDA_ENV_NAME'."
+        exit 1
+    fi
+}
+
+# Clear terminal for clean start
+clear
+
+# Navigate to the project directory to ensure configs are found
+cd "$PROJECT_DIR" || { echo "Error: Project directory '$PROJECT_DIR' not found."; exit 1; }
+
+# Activate the correct environment
+activate_conda
+
+# Check if the server is actually listening on port 8765
+if ! ss -tuln | grep ':8765' > /dev/null; then
+    # Clean up any zombie processes that might be lingering
+    pkill -f "$SERVER_SCRIPT" 2>/dev/null || true
+    
+    # Start the server in the background, detach it, and redirect its output
+    # The `disown` command prevents the server from being killed when this script's terminal closes
+    nohup python -u "$PROJECT_DIR/$SERVER_SCRIPT" > "$SERVER_LOG_FILE" 2>&1 &
+    disown
+    
+    sleep 4 # Give the server time to load the model and start listening
+fi
+
+# Start the client in the foreground, passing along any command-line arguments (e.g., --help)
+python "$PROJECT_DIR/$CLIENT_SCRIPT" "$@"
+
+# Note: The server process is intentionally left running for faster subsequent uses.
+# To stop it manually, run: pkill -f whisper_server.py

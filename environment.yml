@@ -1,0 +1,44 @@
+name: trs
+channels:
+  - conda-forge
+  - nvidia
+  - pytorch
+dependencies:
+  - python=3.11
+  - pip
+  
+  # Core ML/Audio dependencies
+  - numpy
+  - scipy
+  
+  # CUDA support for RTX 3050 Ti
+  - pytorch
+  - pytorch-cuda=12.1
+  
+  # Audio processing  
+  - portaudio
+  
+  # System utilities
+  - psutil
+  - requests
+  
+  # Development tools
+  - ipython
+  
+  # Pip dependencies
+  - pip:
+    - faster-whisper>=0.10.0
+    - sounddevice  # Audio capture
+    - librosa  # Audio processing
+    - webrtcvad
+    - pynvml  # NVIDIA GPU monitoring
+    - plyer  # Cross-platform notifications
+    - pydantic  # Configuration validation
+    - typer  # CLI interface
+    - rich  # Terminal formatting
+    - websockets  # For AI integration
+    - aiohttp  # Async web server
+    - python-dotenv  # Environment variable management
+    - httpx  # Modern async HTTP client for OpenRouter API
+    - pyyaml  # YAML configuration files
+    - opencc-python-reimplemented  # Traditional to Simplified Chinese conversion
